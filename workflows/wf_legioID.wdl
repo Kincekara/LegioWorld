@@ -4,6 +4,8 @@ import "../tasks/task_version.wdl" as version
 import "../tasks/task_fastp.wdl" as fastp
 import "../tasks/task_bbtools.wdl" as bbtools
 import "../tasks/task_mash.wdl" as mash
+import "../tasks/task_taxonomy.wdl" as taxonomy
+import "../tasks/task_elgato.wdl" as elgato
 
 workflow legioID {
 
@@ -16,6 +18,7 @@ workflow legioID {
   File read2
   String samplename
   Int minimum_total_reads = 30000
+  File kraken2_db
   File mash_reference
   }
  
@@ -39,13 +42,31 @@ workflow legioID {
         samplename = samplename
     }
 
+    call taxonomy.profile {
+      input: 
+        read1 = bbduk.read1_clean,
+        read2 = bbduk.read2_clean,
+        kraken2_db = kraken2_db,
+        samplename =samplename
+    }
+
     call mash.screen_reads {
-        input:
+      input:
         read1 = bbduk.read1_clean,
         read2 = bbduk.read2_clean,
         samplename = samplename,
         reference = mash_reference
     }
+
+    if (screen_reads.taxon == "Legionella pneumophila") {
+      call elgato.sbt_reads {
+        input:
+          read1 = bbduk.read1_clean,
+          read2 = bbduk.read2_clean,
+          samplename = samplename
+      }
+    }
+
   }
 
   output {
@@ -69,9 +90,24 @@ workflow legioID {
     String? bbtools_docker = bbduk.bbtools_docker
     String? bbtools_version = bbduk.bbmap_version
     String? phiX_ratio = bbduk.phix_ratio
+    # Bracken
+    String? kraken2_version = profile.kraken2_version 
+    String? kraken2_db_version = profile.kraken2_db_version
+    File? kraken2_report = profile.kraken2_report
+    File? bracken_report = profile.bracken_report_filter
+    Float? genus_ratio = profile.top_genus_ratio
+    String? bracken_genus = profile.bracken_genus
+    String? bracken_version = profile.bracken_version
+    String? bracken_docker = profile.bracken_docker
     # Mash    
     String? taxon_reads = screen_reads.taxon
     Float? taxon_reads_percent = screen_reads.ratio
-    File? reads_screen_result = screen_reads.screen   
+    File? reads_screen_result = screen_reads.screen
+    # el_gato
+    String? elgato_version = sbt_reads.elgato_version
+    String? sbt = sbt_reads.sbt
+    File? sbt_possible_sts = sbt_reads.possible_mlsts
+    File? sbt_inter_out = sbt_reads.intermediate_outputs
+    File? sbt_alleles = sbt_reads.alleles
   }
 }
