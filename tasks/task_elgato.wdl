@@ -14,13 +14,14 @@ task sbt_reads {
     el_gato.py --read1 ~{read1} --read2 ~{read2} --out ./out
     st=$(awk -F "\t" 'NR==2 {print $2}' ./out/possible_mlsts.txt)
     if [ -z "$st" ]; then
-        st="No ST predicted!"
+      st="No ST predicted!"
     else
-        st="ST"$st
+      st="ST"$st
     echo $st > SBT
     mv out/possible_mlsts.txt ~{samplename}_possible_mlsts.txt
     mv out/intermediate_outputs.txt ~{samplename}_intermediate_outputs.txt
     mv out/identified_alleles.fna ~{samplename}_identified_alleles.fna
+
   >>>
 
   output {    
