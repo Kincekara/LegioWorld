@@ -6,6 +6,7 @@ import "../tasks/task_bbtools.wdl" as bbtools
 import "../tasks/task_mash.wdl" as mash
 import "../tasks/task_taxonomy.wdl" as taxonomy
 import "../tasks/task_elgato.wdl" as elgato
+import "../tasks/task_est_coverage.wdl" as est_coverage
 
 workflow legioID {
 
@@ -58,6 +59,12 @@ workflow legioID {
         reference = mash_reference
     }
 
+    call est_coverage.coverage {
+      input:
+        taxon = screen_reads.taxon,
+        total_bases = fastp_trim.total_bases
+    }
+
     if (screen_reads.taxon == "Legionella pneumophila") {
       call elgato.sbt_reads {
         input:
@@ -95,14 +102,15 @@ workflow legioID {
     String? kraken2_db_version = profile.kraken2_db_version
     File? kraken2_report = profile.kraken2_report
     File? bracken_report = profile.bracken_report_filter
-    Float? genus_ratio = profile.top_genus_ratio
-    String? bracken_genus = profile.bracken_genus
+    String? reads_profile = profile.bracken_profile
     String? bracken_version = profile.bracken_version
     String? bracken_docker = profile.bracken_docker
     # Mash    
     String? taxon_reads = screen_reads.taxon
     Float? taxon_reads_percent = screen_reads.ratio
     File? reads_screen_result = screen_reads.screen
+    # Coverage
+    Float? coverage = coverage.coverage
     # el_gato
     String? elgato_version = sbt_reads.elgato_version
     String? sbt = sbt_reads.sbt

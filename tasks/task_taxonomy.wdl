@@ -48,8 +48,9 @@ task profile {
 
     # filter report
     awk 'NR==1; NR>1 {if ($NF >= 0.01){print}}' ~{samplename}.bracken.txt > ~{samplename}.bracken.filtered.txt
-    awk '{print $NF,$0}' ~{samplename}.bracken.txt | sort -nr | cut -f2- -d' ' | awk -F "\t" 'NR==1 {print $1}' > GENUS
-    awk '{print $NF,$0}' ~{samplename}.bracken.txt | sort -nr | cut -f2- -d' ' | awk -F "\t" 'NR==1 {printf "%.2f\n", $NF*100}' > RATIO
+    genus=$(awk '{print $NF,$0}' ~{samplename}.bracken.txt | sort -nr | cut -f2- -d' ' | awk -F "\t" 'NR==1 {print $1}')
+    ratio=$(awk '{print $NF,$0}' ~{samplename}.bracken.txt | sort -nr | cut -f2- -d' ' | awk -F "\t" 'NR==1 {printf "%.2f\n", $NF*100}')
+    echo "$genus ($ratio%)" > PROFILE
   >>>
 
   output {
@@ -59,8 +60,7 @@ task profile {
     File kraken2_report = "~{samplename}.kraken.report.txt"
     File bracken_report = "~{samplename}.bracken.txt"
     File bracken_report_filter = "~{samplename}.bracken.filtered.txt"
-    Float top_genus_ratio = read_float("RATIO")
-    String bracken_genus = read_string("GENUS")
+    String bracken_profile = read_string("PROFILE")
     String bracken_version = read_string("BVERSION")
     String bracken_docker = docker
   }
