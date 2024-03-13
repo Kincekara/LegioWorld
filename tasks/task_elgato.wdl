@@ -17,10 +17,11 @@ task sbt_reads {
       st="No ST predicted!"
     else
       st="ST"$st
+    fi
     echo $st > SBT
     mv out/possible_mlsts.txt ~{samplename}_possible_mlsts.txt
     mv out/intermediate_outputs.txt ~{samplename}_intermediate_outputs.txt
-    mv out/identified_alleles.fna ~{samplename}_identified_alleles.fna;
+    mv out/identified_alleles.fna ~{samplename}_identified_alleles.fna
   >>>
 
   output {    
