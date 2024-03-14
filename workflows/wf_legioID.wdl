@@ -110,7 +110,7 @@ workflow legioID {
     Float? taxon_reads_percent = screen_reads.ratio
     File? reads_screen_result = screen_reads.screen
     # Coverage
-    Float? coverage = coverage.coverage
+    Float? est_coverage = coverage.coverage
     # el_gato
     String? elgato_version = sbt_reads.elgato_version
     String? sbt = sbt_reads.sbt
