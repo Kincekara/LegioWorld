@@ -4,10 +4,10 @@ workflows:
    subclass: WDL
    primaryDescriptorPath: /workflows/wf_mashDB.wdl
    testParameterFiles:
-    - empty.json
+    - /empty.json
 
  - name: Legio_ID
    subclass: WDL
    primaryDescriptorPath: /workflows/wf_legioID.wdl
    testParameterFiles:
-    - empty.json
+    - /empty.json
