@@ -10,15 +10,15 @@ task profile {
     Int? bracken_read_len = 75
     Int? bracken_threshold = 10
     String? min_hit_groups = 3
-    Int? memory = 32
+    Int? memory = 16
     Int? cpu = 4
-    String? kraken2_db_version = "Standard-8 2023-10-09"
   }
   
   command <<<
-    echo $(kraken2 --version 2>&1) | sed 's/^.*Kraken version //;s/ .*$//' | tee KVERSION
-    date | tee DATE
-    echo ~{kraken2_db_version} > KDBVERSION
+    set -euxo pipefail
+    # version
+    kraken2 --version 2>&1 | grep 'Kraken version' | awk '{print $3}' | tee KVERSION
+    basename -s .tar.gz ~{kraken2_db} | cut -d "_" -f2,3,4 | tee KDBVERSION
 
     # Decompress the Kraken2 database
     mkdir db
@@ -33,7 +33,7 @@ task profile {
     --paired \
     --minimum-hit-groups ~{min_hit_groups} \
     --report-minimizer-data \
-    ~{read1} ~{read2}
+    ~{read1} ~{read2} > ./k2_output.txt 2> ./k2_error.txt
     
     # run bracken
     bracken -v > BVERSION
