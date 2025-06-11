@@ -4,7 +4,7 @@ task fastp_pe {
   input {
     File read1
     File read2
-    String docker = "kincekara/fastp:0.23.2"
+    String docker = "staphb/fastp:0.24.1"
     String samplename
     Int? leading = 1
     Int? front_mean_quality = 10
