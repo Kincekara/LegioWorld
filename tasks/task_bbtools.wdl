@@ -6,15 +6,24 @@ task bbduk {
     File read2_trimmed
     String samplename
     Int memory = 8
-    String docker = "kincekara/bbduk:38.98"
+    String docker = "staphb/bbtools:39.25"
   }
 
   command <<<
-    # version control
-    echo "$(java -ea -Xmx31715m -Xms31715m -cp /bbmap/current/ jgi.BBDuk 2>&1)" | grep version > VERSION
+    # version
+    bbversion.sh > VERSION
     
     # PhiX cleaning   
-    bbduk.sh in1=~{read1_trimmed} in2=~{read2_trimmed} out1=~{samplename}_1.clean.fastq.gz out2=~{samplename}_2.clean.fastq.gz outm=~{samplename}.matched_phix.fq ref=/bbmap/resources/phix174_ill.ref.fa.gz k=31 hdist=1 stats=~{samplename}.phix.stats.txt
+    bbduk.sh \
+      in1=~{read1_trimmed} \
+      in2=~{read2_trimmed} out1=~{samplename}_1.clean.fastq.gz \
+      out2=~{samplename}_2.clean.fastq.gz \
+      outm=~{samplename}.matched_phix.fq \
+      ref=/bbmap/resources/phix174_ill.ref.fa.gz \
+      k=31 \
+      hdist=1 \
+      stats=~{samplename}.phix.stats.txt
+
     grep Matched ~{samplename}.phix.stats.txt | awk '{print $3}' > PHIX_RATIO    
   >>>
   
