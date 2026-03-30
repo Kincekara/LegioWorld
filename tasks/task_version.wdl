@@ -8,7 +8,7 @@ task version_capture {
     volatile: true
   }
   command {
-    version="LegioWorld v.0.3"
+    version="LegioWorld v.0.4"
     ~{default='' 'export TZ=' + timezone}
     date +"%Y-%m-%d" > TODAY
     echo "$version" > LW_VERSION
