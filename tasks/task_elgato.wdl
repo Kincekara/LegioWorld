@@ -33,7 +33,7 @@ task sbt_reads {
   }
 
   runtime {
-      docker: "staphb/elgato:1.22.0"
+      docker: "staphb/elgato:1.24.1"
       memory: "4 GB"
       cpu: 1
       disks: "local-disk 100 SSD"
